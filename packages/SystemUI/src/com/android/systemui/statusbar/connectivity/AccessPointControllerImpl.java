@@ -203,7 +203,11 @@ public class AccessPointControllerImpl implements AccessPointController,
             // Unknown network, need to add it.
             if (ap.getSecurity() != WifiEntry.SECURITY_NONE) {
                 Intent intent = new Intent(Settings.ACTION_WIFI_SETTINGS);
-                intent.putExtra(EXTRA_START_CONNECT_SSID, ap.getSsid());
+                // The Wi-Fi list explains why a network the device cannot join is not
+                // supported; the password page would only end in a failed connection.
+                if (ap.isSecuritySupported()) {
+                    intent.putExtra(EXTRA_START_CONNECT_SSID, ap.getSsid());
+                }
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 fireSettingsIntentCallback(intent);
                 return true;
