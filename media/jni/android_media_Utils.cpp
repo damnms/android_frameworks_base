@@ -133,6 +133,14 @@ uint32_t Image_getBlobSize(LockedImage* buffer, bool usingRGBAOverride) {
             blob.jpeg_blob_id == CAMERA3_HEIC_BLOB_ID) {
         size = blob.jpeg_size;
         ALOGV("%s: Jpeg/Heic size = %d", __FUNCTION__, size);
+    } else if ((blob.jpeg_blob_id & 0xffff) == CAMERA3_JPEG_BLOB_ID &&
+            blob.jpeg_size > 0 &&
+            blob.jpeg_size <= width - sizeof(struct camera3_jpeg_blob_v2)) {
+        // HIDL camera3_jpeg_blob (16-bit id, then padding) left as it is when
+        // cameraserver skips its header fixup (legacy HALs that still hold
+        // the buffer lock); the padding bytes may be anything.
+        size = blob.jpeg_size;
+        ALOGV("%s: HIDL Jpeg size = %d", __FUNCTION__, size);
     }
 
     // failed to find size, default to whole buffer
