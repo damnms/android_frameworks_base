@@ -69,7 +69,7 @@ public:
             int trimY;
             int trimWidth;
             int trimHeight;
-            mutable GLuint tid;
+            mutable GLuint tid = 0;
             bool operator < (const Frame& rhs) const {
                 return name < rhs.name;
             }

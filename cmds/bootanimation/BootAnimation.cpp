@@ -1521,6 +1521,15 @@ void BootAnimation::initDynamicColors() {
     mImageColorProgressLocation = glGetUniformLocation(mImageShader, U_COLOR_PROGRESS);
 }
 
+static void freePartTextures(const BootAnimation::Animation::Part& part) {
+    for (const BootAnimation::Animation::Frame& frame : part.frames) {
+        if (frame.tid != 0) {
+            glDeleteTextures(1, &frame.tid);
+            frame.tid = 0;
+        }
+    }
+}
+
 bool BootAnimation::playAnimation(const Animation& animation) {
     const size_t pcount = animation.parts.size();
     nsecs_t frameDuration = s2ns(1) / animation.fps;
@@ -1702,17 +1711,16 @@ bool BootAnimation::playAnimation(const Animation& animation) {
                 break; // exit the infinite non-fading part when it has been played at least once
             }
         }
+
+        // Every frame gets its own texture, so free this part's textures once
+        // it is done: parts play once, in order. Keeping them until the end
+        // held the whole animation in GPU memory (879 MiB at 1200x400 RGBA),
+        // which on a 2 GB device ran the kernel out of memory.
+        freePartTextures(part);
     }
 
-    // Free textures created for looping parts now that the animation is done.
     for (const Animation::Part& part : animation.parts) {
-        if (part.count != 1) {
-            const size_t fcount = part.frames.size();
-            for (size_t j = 0; j < fcount; j++) {
-                const Animation::Frame& frame(part.frames[j]);
-                glDeleteTextures(1, &frame.tid);
-            }
-        }
+        freePartTextures(part);
     }
 
     ALOGD("%sAnimationShownTiming End time: %" PRId64 "ms", mShuttingDown ? "Shutdown" : "Boot",
