@@ -2914,6 +2914,11 @@
     -->
     <bool name="config_wifiDisplaySupportsProtectedBuffers">false</bool>
 
+    <!-- Whether the device can connect to access points that only offer the SHA256 key
+         management suites (PSK-SHA256, EAP-SHA256), e.g. WPA2 with PMF required. Wi-Fi
+         pickers mark networks the device cannot join as not supported. -->
+    <bool translatable="false" name="config_wifiSha256AkmSupported">true</bool>
+
     <!-- Whether camera shutter sound is forced or not  (country specific). -->
     <bool name="config_camera_sound_forced">false</bool>
 
